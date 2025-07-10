@@ -1,0 +1,517 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="pms_dashboard.Dashboard">
+    <div class="container-fluid dashboard-container min-vh-100">
+      <div class="row g-0">
+        <!-- Sidebar -->
+        <div class="col-auto sidebar bg-white border-end" style="width: 250px; min-height: 100vh;">
+          <div class="d-flex flex-column h-100 p-3">
+            <!-- User Profile -->
+            <div class="d-flex align-items-center mb-4">
+              <div class="rounded-circle overflow-hidden me-2" style="width: 40px; height: 40px;">
+                <img t-if="state.currentUser and state.currentUser.image_128" 
+                     t-att-src="'data:image/png;base64,' + state.currentUser.image_128" 
+                     class="w-100 h-100 object-fit-cover"
+                     alt="User profile"/>
+                <div t-else="" class="w-100 h-100 bg-primary d-flex align-items-center justify-content-center text-white">
+                  <t t-esc="state.currentUser ? state.currentUser.name[0].toUpperCase() : 'U'"/>
+                </div>
+              </div>
+              <div class="d-flex flex-column">
+                <span class="fw-semibold" t-esc="state.currentUser ? state.currentUser.name : 'User'"/>
+                <small class="text-muted">Dashboard</small>
+              </div>
+            </div>
+            <!-- Navigation -->
+            <ul class="nav nav-pills flex-column sidebar-nav">
+              <li class="nav-item">
+                <a href="#" 
+                   class="nav-link d-flex align-items-center"
+                   t-on-click.prevent="() => this.setActiveMenu('projects')" 
+                   t-att-class="state.activeMenu === 'projects' ? 'nav-link active d-flex align-items-center' : 'nav-link d-flex align-items-center'">
+                  <i class="fa fa-bar-chart me-3 opacity-75" style="width: 20px;"></i>
+                  Projects
+                </a>
+              </li>
+              <li class="nav-item">
+                <a href="#" 
+                   class="nav-link d-flex align-items-center"
+                   t-on-click.prevent="() => this.setActiveMenu('tasks')" 
+                   t-att-class="state.activeMenu === 'tasks' ? 'nav-link active d-flex align-items-center' : 'nav-link d-flex align-items-center'">
+                  <i class="fa fa-check me-3 opacity-75" style="width: 20px;"></i>
+                  Tasks
+                </a>
+              </li>
+            </ul>
+          </div>
+        </div>
+        <!-- Main Content -->
+        <div class="col main-content bg-light">
+          <div class="p-4">
+            <!-- Header -->
+            <div class="d-flex justify-content-between align-items-start mb-4">
+              <div>
+                <h1 class="h2 fw-semibold text-dark mb-1">
+                  <t t-if="state.activeMenu === 'projects'">Projects</t>
+                  <t t-if="state.activeMenu === 'tasks'">Tasks</t>
+                </h1>
+                <p class="text-muted mb-0">
+                  <t t-if="state.activeMenu === 'projects'">View and manage your team's projects.</t>
+                  <t t-if="state.activeMenu === 'tasks'">View and manage your team's tasks.</t>
+                </p>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-3 mb-4 align-items-center">
+              <!-- View Tabs -->
+              <div class="d-flex gap-4">
+                <a href="#" class="text-dark text-decoration-none pb-2 border-bottom border-2 border-dark">
+                  Table View
+                </a>
+              </div>
+              <!-- Search -->
+              <div class="flex-grow-1" style="max-width: 300px;">
+                <div class="input-group">
+                  <input type="text" 
+                         class="form-control" 
+                         placeholder="Search for projects"
+                         t-model="state.searchTerm"
+                         t-on-input="onSearchInput"/>
+                  <span class="input-group-text bg-white border-start-0">
+                    <i class="fa fa-search text-muted"></i>
+                  </span>
+                </div>
+              </div>
+              <!-- Filters -->
+              <!-- Add Filter Dropdowns -->
+              <div t-if=" state.activeMenu === 'projects'" class="d-flex gap-3">
+                <!-- Status Filter -->
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedStatus === 'all'">Status</t>
+                    <t t-if="state.selectedStatus === 'on_track'">On Track</t>
+                    <t t-if="state.selectedStatus === 'at_risk'">At Risk</t>
+                    <t t-if="state.selectedStatus === 'off_track'">Off Track</t>
+                    <t t-if="state.selectedStatus === 'on_hold'">On Hold</t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setStatusFilter('all')">All</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setStatusFilter('on_track')">On Track</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setStatusFilter('at_risk')">At Risk</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setStatusFilter('off_track')">Off Track</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setStatusFilter('on_hold')">On Hold</a>
+                    </li>
+                  </ul>
+                </div>
+                <!-- Members Filter -->
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedMember === 'all'">Members</t>
+                    <t t-else="">
+                      <t t-esc="state.uniqueMembers.find(m => m.id === state.selectedMember)?.name || 'Members'"/>
+                    </t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setMemberFilter('all')">All Members</a>
+                    </li>
+                    <t t-foreach="state.uniqueMembers" t-as="member" t-key="member.id">
+                      <li>
+                        <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setMemberFilter(member.id)">
+                          <t t-esc="member.name"/>
+                        </a>
+                      </li>
+                    </t>
+                  </ul>
+                </div>
+                <button class="btn btn-outline-secondary" t-on-click="clearTaskFilters">
+                  <i class="fa fa-times me-1"></i>Clear Filters
+                </button>
+              </div>
+              <!-- Task Filters -->
+              <div t-if="state.activeMenu === 'tasks'" class="d-flex gap-3">
+                <!-- Project Filter -->
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedTaskProject === 'all'">Project</t>
+                    <t t-else="">
+                      <t t-esc="state.projects.find(m => m.id === state.selectedTaskProject)?.name || 'Project'"/>
+                    </t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskProjectFilter('all')">All Projects</a>
+                    </li>
+                    <t t-foreach="state.projects" t-as="project" t-key="project.id">
+                      <li>
+                        <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskProjectFilter(project.id)">
+                          <t t-esc="project.name"/>
+                        </a>
+                      </li>
+                    </t>
+                  </ul>
+                </div>
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedTaskStatus === 'all'">Status</t>
+                    <t t-if="state.selectedTaskStatus === '01_in_progress'">In Progress</t>
+                    <t t-if="state.selectedTaskStatus === '02_changes_requested'">Changes Requested</t>
+                    <t t-if="state.selectedTaskStatus === '03_approved'">Approved</t>
+                    <t t-if="state.selectedTaskStatus === '1_done'">Done</t>
+                    <t t-if="state.selectedTaskStatus === '1_canceled'">Canceled</t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('all')">All</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('01_in_progress')">In Progress</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('02_changes_requested')">Changes Requested</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('03_approved')">Approved</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('1_done')">Done</a>
+                    </li>
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStatusFilter('1_canceled')">Canceled</a>
+                    </li>
+                  </ul>
+                </div>
+                <!-- Stage Filter -->
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedTaskStages === 'all'">Stage</t>
+                    <t t-else="">
+                      <t t-esc="state.uniqueTaskStages.find(s => s.id === state.selectedTaskStages)?.name || 'Stage'"/>
+                    </t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStageFilter('all')">All Stages</a>
+                    </li>
+                    <t t-foreach="state.uniqueTaskStages" t-as="stage" t-key="stage.id">
+                      <li>
+                        <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskStageFilter(stage.id)">
+                          <t t-esc="stage.name"/>
+                        </a>
+                      </li>
+                    </t>
+                  </ul>
+                </div>
+                <!-- Assigned To Filter -->
+                <div class="dropdown">
+                  <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <t t-if="state.selectedTaskAssignee === 'all'">Assignee To</t>
+                    <t t-else="">
+                      <t t-esc="state.uniqueTaskAssignees.find(m => m.id === state.selectedTaskAssignee)?.name || 'Assignee To'"/>
+                    </t>
+                  </button>
+                  <ul class="dropdown-menu">
+                    <li>
+                      <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskAssigneeFilter('all')">All Members</a>
+                    </li>
+                    <t t-foreach="state.uniqueTaskAssignees" t-as="assignee" t-key="assignee.id">
+                      <li>
+                        <a class="dropdown-item" href="#" t-on-click.prevent="() => this.setTaskAssigneeFilter(assignee.id)">
+                          <t t-esc="assignee.name"/>
+                        </a>
+                      </li>
+                    </t>
+                  </ul>
+                </div>
+                <button class="btn btn-outline-secondary" t-on-click="clearTaskFilters">
+                  <i class="fa fa-times me-1"></i>Clear Filters
+                </button>
+              </div>
+            </div>
+            <div class="o_dashboard_cards">
+              <!-- Total Property Card -->
+              <div t-attf-class="o_dashboard_card  #{state.activeCard === 'total' ? 'active' : ''}" 
+                   t-on-click="() => { state.activeMenu === 'tasks' ? this.resetAllTaskFilters() : this.resetAllprojectFilters(); this.setActiveCard('total'); }" 
+                   style="cursor: pointer;">
+                <div class="o_card_header">
+                  <div class="o_card_icon">
+                    <i t-if="state.activeMenu === 'projects'" class="fa fa-bar-chart"></i>
+                    <i t-if="state.activeMenu === 'tasks'" class="fa fa-check"></i>
+                  </div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'projects'">Total Project</div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'tasks'">Total Tasks</div>
+                </div>
+                <div class="o_card_content">
+                  <div class="o_card_main_value">
+                    <t t-if="state.activeMenu === 'projects'" t-esc="state.projects.length"/>
+                    <t t-if="state.activeMenu === 'tasks'" t-esc="state.tasks.length"/>
+                  </div>
+                </div>
+              </div>
+              <!-- Additional Cards -->
+              <div t-attf-class="o_dashboard_card  #{state.activeCard === 'open' ? 'active' : ''}" 
+                   t-on-click="() => { state.activeMenu === 'tasks' ? this.OpenTaskFilters() : this.resetAllprojectFilters(); this.setActiveCard('open'); }" 
+                   style="cursor: pointer;">
+                <div class="o_card_header">
+                  <div class="o_card_icon">
+                    <i t-if="state.activeMenu === 'projects'" class="fa fa-check"></i>
+                    <i t-if="state.activeMenu === 'tasks'" class="fa fa-plus-circle"></i>
+                  </div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'projects'">Total Tasks</div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'tasks'">Open Tasks</div>
+                </div>
+                <div class="o_card_content">
+                  <div class="o_card_main_value">
+                    <t t-if="state.activeMenu === 'projects'" t-esc="state.tasks.length"/>
+                    <t t-if="state.activeMenu === 'tasks'" t-esc="state.openTasks.length"/>
+                  </div>
+                </div>
+              </div>
+              <div t-attf-class="o_dashboard_card  #{state.activeCard === 'overdue' ? 'active' : ''}"  
+                   t-on-click="() => { state.activeMenu === 'tasks' ? this.showOverdueTasks() : this.resetAllprojectFilters(); this.setActiveCard('overdue'); }" 
+                   style="cursor: pointer;">
+                <div class="o_card_header">
+                  <div class="o_card_icon">
+                    <i  t-if="state.activeMenu === 'projects'" class="fa fa-users"></i>
+                    <i  t-if="state.activeMenu === 'tasks'" class="fa fa-minus-circle"></i>
+                  </div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'projects'">Total Members</div>
+                  <div class="o_card_title" t-if="state.activeMenu === 'tasks'">Overdue Tasks</div>
+                  
+                </div>
+                <div class="o_card_content">
+                  <div class="o_card_main_value">
+                    <t t-if="state.activeMenu === 'projects'" t-esc="state.uniqueMembers.length"/>
+                    <t t-if="state.activeMenu === 'tasks'" t-esc="state.overdueTasks.length"/>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <t t-if="state.activeMenu === 'projects'">
+              <!-- Projects View -->
+              <div class="card dashboard-list  border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                  <h6 class="mb-0 fw-bold ">All Projects</h6>
+                </div>
+                <!-- Table Headers (Sticky) -->
+                <div class="bg-light border-bottom px-3 py-2 sticky-top" style="top: 0; z-index: 10;">
+                  <div class="row align-items-center fw-medium text-muted small">
+                    <div class="col-4">Project</div>
+                    <div class="col-2 text-center">Status</div>
+                    <div class="col-2">Tasks</div>
+                    <div class="col-2">Members</div>
+                    <div class="col-2">Progress</div>
+                  </div>
+                </div>
+                <!-- Table Body (Scrollable) -->
+                <div class="projects-table" style="max-height: calc(100vh - 300px); overflow-y: auto;">
+                  <!-- Project Rows -->
+                  <t t-foreach="state.filteredProjects" t-as="project" t-key="project.id">
+                    <div class="p-3 border-bottom project-row" 
+                         t-on-click="() => this.openProject(project.id)"
+                         style="cursor: pointer; transition: background-color 0.2s;">
+                      <div class="row align-items-center">
+                        <!-- Project Info -->
+                        <div class="col-4">
+                          <div class="d-flex align-items-center">
+                            <div class="project-icon me-3 rounded-3 d-flex align-items-center justify-content-center text-white fw-bold" 
+                                 t-attf-style="background: #{project.color || '#4f46e5'}; width: 40px; height: 40px;">
+                              <t t-esc="project.name and project.name[0] or 'P'"/>
+                            </div>
+                            <div>
+                              <div class="fw-semibold text-dark mb-1">
+                                <t t-esc="project.name"/>
+                              </div>
+                              <div class="text-muted small">
+                                <t t-esc="project.partner_id and project.partner_id[1] or ''"/>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                        <!-- Status -->
+                        <div class="col-2 text-center">
+                          <span t-attf-class="badge rounded-pill px-3 py-1 status-#{project.last_update_status or 'on_track'}">
+                            <t t-esc="project.stateLabel or 'On Track'"/>
+                          </span>
+                        </div>
+                        <!-- Tasks -->
+                        <div class="col-2">
+                          <div class="fw-semibold text-dark small mb-1">
+                            <t t-esc="project.task_count or 0"/> Tasks
+                          </div>
+                          <div class="d-flex gap-2 small">
+                            <span class="text-success">
+                              <t t-esc="project.closed_task_count or 0"/> completed
+                            </span>
+                            <span class="text-warning">
+                              <t t-esc="project.open_task_count or 0"/> pending
+                            </span>
+                          </div>
+                        </div>
+                        <!-- Members -->
+                        <div class="col-2">
+                          <div class="d-flex align-items-center">
+                            <t t-if="project.user_id">
+                              <img t-att-src="'/web/image?model=res.users&amp;id=' + project.user_id[0] + '&amp;field=avatar_128'" 
+                                   t-att-alt="project.user_id[1]"
+                                   class="rounded-circle border border-2 border-white"
+                                   style="width: 32px; height: 32px; margin-left: 0;"/>
+                            </t>
+                            <t t-if="project.additional_members and project.additional_members.length">
+                              <t t-foreach="project.additional_members" t-as="member" t-key="member?.id">
+                                <img t-att-src="'/web/image?model=res.users&amp;id=' + member?.id + '&amp;field=avatar_128'" 
+                                     t-att-alt="member?.name"
+                                     class="rounded-circle border border-2 border-white"
+                                     style="width: 32px; height: 32px; margin-left: -8px;"/>
+                              </t>
+                            </t>
+                          </div>
+                        </div>
+                        <!-- Progress -->
+                        <div class="col-2">
+                          <div class="d-flex align-items-center gap-2">
+                            <div class="progress flex-grow-1" style="height: 6px;">
+                              <div class="progress-bar bg-success" 
+                                   t-attf-style="width: #{project.progress or 0}%;"></div>
+                            </div>
+                            <span class="small fw-medium text-dark">
+                              <t t-esc="project.progress or 0"/>%
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </t>
+                  <t t-if="state.totalProjectPages > 1">
+                    <div class="d-flex justify-content-center align-items-center p-3 border-top">
+                      <nav>
+                        <ul class="pagination mb-0">
+                          <li t-attf-class="page-item #{state.projectsPage === 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="#" t-on-click.prevent="() => this.setProjectPage(state.projectsPage - 1)">Previous</a>
+                          </li>
+                          <t t-foreach="[...Array(state.totalProjectPages).keys()]" t-as="page" t-key="page">
+                            <li t-attf-class="page-item #{state.projectsPage === page + 1 ? 'active' : ''}">
+                              <a class="page-link" href="#" t-on-click.prevent="() => this.setProjectPage(page + 1)">
+                                <t t-esc="page + 1"/>
+                              </a>
+                            </li>
+                          </t>
+                          <li t-attf-class="page-item #{state.projectsPage === state.totalProjectPages ? 'disabled' : ''}">
+                            <a class="page-link" href="#" t-on-click.prevent="() => this.setProjectPage(state.projectsPage + 1)">Next</a>
+                          </li>
+                        </ul>
+                      </nav>
+                    </div>
+                  </t>
+                </div>
+              </div>
+            </t>
+            <t t-if="state.activeMenu === 'tasks'">
+              <!-- Tasks View -->
+              <div class="card dashboard-list border-0 shadow-sm">
+                <div class="card-header bg-white border-bottom">
+                  <h6 class="mb-0 fw-bold ">All Tasks</h6>
+                </div>
+                <div class="bg-light border-bottom px-3 py-2 sticky-top" style="top: 0; z-index: 10;">
+                  <div class="row align-items-center fw-medium text-muted small">
+                    <div class="col-2">Task</div>
+                    <div class="col-2">Project</div>
+                    <div class="col-2 text-center">Status</div>
+                    <div class="col-2 text-center">Stage</div>
+                    <div class="col-2">Assigned To</div>
+                    <div class="col-2">Due Date</div>
+                  </div>
+                </div>
+                <div class="tasks-table" style="max-height: calc(100vh - 300px); overflow-y: auto;">
+                  <t t-foreach="state.filteredTasks" t-as="task" t-key="task.id">
+                    <div class="p-3 border-bottom task-row"
+                      t-on-click="() => this.openTask(task.id)"
+                     style="cursor: pointer; transition: background-color 0.2s;">
+                      <div class="row align-items-center">
+                        <div class="col-2">
+                          <div class="fw-semibold text-dark">
+                            <t t-esc="task.name"/>
+                          </div>
+                        </div>
+                        <div class="col-2">
+                          <span class="text-muted">
+                            <t t-esc="task.project_id[1]"/>
+                          </span>
+                        </div>
+                        <div class="col-2 text-center">
+                          <span t-attf-class="badge rounded-pill px-3 py-1 status-#{task.state}">
+                            <t t-esc="task.stateLabel"/>
+                          </span>
+                        </div>
+                        <div class="col-2 text-center">
+                          <span t-attf-class="badge rounded-pill px-3 py-1 status-#{task.stageLabal}">
+                            <t t-esc="task.stageLabal"/>
+                          </span>
+                        </div>
+                        <div class="col-2 ps-2">
+                          <div class="d-flex align-items-center">
+                            <div class="avatar-group">
+                              <t t-foreach="task.users || []" t-as="user" t-key="user.id">
+                                <img t-if="user" 
+                                     t-att-src="'/web/image?model=res.users&amp;id=' + user.id + '&amp;field=image_128'" 
+                                     t-att-alt="user.name"
+                                     class="rounded-circle border border-2 border-white"
+                                     style="width: 32px; height: 32px; margin-left: -8px;"/>
+                              </t>
+                            </div>
+                            <span class="small ms-2" t-if="task.users and task.users.length > 0">
+                              <t t-esc="task.users[0].name"/>
+                              <t t-if="task.users.length > 1">
+                                <span class="text-muted"> +
+                                  <t t-esc="task.users.length - 1"/>
+                                </span>
+                              </t>
+                            </span>
+                          </div>
+                        </div>
+                        <div class="col-2">
+                          <span class="text-muted">
+                            <t t-esc="task.date_deadline"/>
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  </t>
+                  <t t-if="state.totalTaskPages > 1">
+                    <div class="d-flex justify-content-center align-items-center p-3 border-top">
+                      <nav>
+                        <ul class="pagination mb-0">
+                          <li t-attf-class="page-item #{state.tasksPage === 1 ? 'disabled' : ''}">
+                            <a class="page-link" href="#" t-on-click.prevent="() => this.setTaskPage(state.tasksPage - 1)">Previous</a>
+                          </li>
+                          <t t-foreach="[...Array(state.totalTaskPages).keys()]" t-as="page" t-key="page">
+                            <li t-attf-class="page-item #{state.tasksPage === page + 1 ? 'active' : ''}">
+                              <a class="page-link" href="#" t-on-click.prevent="() => this.setTaskPage(page + 1)">
+                                <t t-esc="page + 1"/>
+                              </a>
+                            </li>
+                          </t>
+                          <li t-attf-class="page-item #{state.tasksPage === state.totalTaskPages ? 'disabled' : ''}">
+                            <a class="page-link" href="#" t-on-click.prevent="() => this.setTaskPage(state.tasksPage + 1)">Next</a>
+                          </li>
+                        </ul>
+                      </nav>
+                    </div>
+                  </t>
+                </div>
+              </div>
+            </t>
+          </div>
+        </div>
+      </div>
+    </div>
+  </t>
+</templates>

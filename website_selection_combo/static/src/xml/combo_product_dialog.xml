@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="website_selection_combo.ComboProductDialog" owl="1">
+    <Dialog title="'Configure Your Combo'" size="'lg'" >
+      <div class="combo-products-container">
+        <div t-if="Object.keys(state.errors).length > 0" class="alert alert-danger mb-3">
+          <t t-foreach="Object.entries(state.errors)" t-as="error" t-key="error[0]">
+            <div>
+              <t t-esc="error[1]"/>
+            </div>
+          </t>
+        </div>
+        <t t-foreach="state.comboCategories" t-as="category" t-key="category.category_id">
+          <div class="combo-category mb-4">
+            <h5>
+              <t t-esc="category.category_name"/>
+            </h5>
+            <small class="text-muted">
+              Select
+              <t t-if="category.min_items === category.max_items">exactly</t>
+              <t t-else="">between</t>
+              <t t-esc="category.min_items"/>
+              <t t-if="category.min_items !== category.max_items">and
+                <t t-esc="category.max_items"/></t>
+              items
+            </small>
+            <div class="row mt-2">
+              <t t-foreach="category.products" t-as="product" t-key="product.id">
+                <div class="col-md-4 mb-2">
+                  <div class="card h-100" t-att-class="{'selected': state.selectedProducts[category.category_id]?.some(p => p.id === product.id)}"
+                       t-on-click="(ev) => this.handleCardClick(ev, category.category_id, product)">
+                    <img t-if="product.image_url" t-att-src="'data:image/png;base64,' + product.image_url" class="card-img-top" alt="Product Image" style="height: 125px; object-fit: cover;"/>
+                    <div class="card-body d-flex justify-content-between align-items-start">
+                      <div class="product-info">
+                        <h6>
+                          <t t-esc="product.name"/>
+                        </h6>
+                        <p class="mb-0">Price:
+                          <t t-esc="product.price"/>
+                        </p>
+                      </div>
+                      <div class="quantity-controls" t-if="state.selectedProducts[category.category_id]?.some(p => p.id === product.id)">
+                        <div class="css_quantity input-group d-inline-flex align-middle" style="width: 120px;">
+                          <button class="btn btn-link btn-sm" 
+                                  t-on-click="(ev) => this.changeQuantity(ev, category.category_id, product.id, -1)"
+                                  aria-label="Remove one" 
+                                  title="Remove one">
+                            <i class="fa fa-minus"></i>
+                          </button>
+                          <input type="text" 
+                                 class="form-control quantity text-center" 
+                                 t-att-value="this.getProductQuantity(category.category_id, product.id)"
+                                 t-on-change="(ev) => this.onQuantityChange(ev, category.category_id, product.id)"
+                                 t-on-click="(ev) => ev.stopPropagation()"
+                                 data-min="1" 
+                                 readonly="readonly"
+                                 style="font-size: 12px; padding: 2px 4px;"/>
+                          <button class="btn btn-link btn-sm" 
+                                  t-on-click="(ev) => this.changeQuantity(ev, category.category_id, product.id, 1)"
+                                  aria-label="Add one" 
+                                  title="Add one">
+                            <i class="fa fa-plus"></i>
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </t>
+            </div>
+          </div>
+        </t>
+      </div>
+      <t t-set-slot="footer">
+        <div class="d-flex justify-content-between align-items-center w-100">
+          <div>
+            <button class="btn btn-primary" t-on-click="onConfirm">Confirm</button>
+            <button class="btn btn-secondary" t-on-click="onCancel">Cancel</button>
+          </div>
+          <div class="h5 mb-0">
+            Total:
+            <span t-esc="'+' + state.totalPrice" class="text-primary"/>
+          </div>
+        </div>
+      </t>
+    </Dialog>
+  </t>
+</templates>

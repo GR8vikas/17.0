@@ -1,0 +1,13 @@
+.paymentmethods {
+  .button.paymentmethod {
+    &.selected {
+      background: var(--primary) !important;
+      color: white !important;
+      border-color: var(--primary) !important;
+
+      img.payment-method-icon {
+        filter: brightness(0) invert(1);
+      }
+    }
+  }
+}

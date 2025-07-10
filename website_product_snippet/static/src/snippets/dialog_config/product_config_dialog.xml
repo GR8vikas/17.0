@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+  <t t-name="website_product_snippet.product_config_dialog">
+    <Dialog title="'Configure Product Snippet'" size="'md'" modalRef="modalRef">
+      <div class="p-3">
+        <div class="mb-3">
+          <label class="form-label">Filter Products</label>
+          <select class="form-select" t-model="state.filterBy">
+            <option value="1">Newest Products</option>
+            <option value="2">Recently Sold Products</option>
+            <option value="3">Recently Viewed Products</option>
+            <option value="4">Accessories for Product</option>
+            <option value="5">Products Recently Sold With Product</option>
+            <option value="6">Alternative Products</option>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Category</label>
+          <select class="form-select" t-model="state.productCategoryId">
+            <option value="all">All Products</option>
+            <option value="current">Current Category or All</option>
+            <t t-foreach="categories" t-as="category" t-key="category.id">
+              <option t-att-value="category.id">
+                <t t-out="category.name"/>
+              </option>
+            </t>
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label">Display Template</label>
+          <select class="form-select" t-model="state.templateKey">
+            <option value="website_sale.dynamic_filter_template_product_product_borderless_1">Borderless Grid 1</option>
+            <option value="website_sale.dynamic_filter_template_product_product_borderless_2">Borderless Grid 2</option>
+            <option value="website_sale.dynamic_filter_template_product_product_card_group">Card Group</option>
+            <option value="website_sale.dynamic_filter_template_product_product_centered">Centered</option>
+            <option value="website_sale.dynamic_filter_template_product_product_add_to_cart">Add to Cart</option>
+            <option value="website_sale.dynamic_filter_template_product_product_view_detail">View Detail</option>
+            <option value="website_sale.dynamic_filter_template_product_product_horizontal_card">Horizontal Card</option>
+            <option value="website_sale.dynamic_filter_template_product_product_horizontal_card_2">Horizontal Card 2</option>
+            <option value="website_sale.dynamic_filter_template_product_product_mini_image">Mini Image</option>
+            <option value="website_sale.dynamic_filter_template_product_product_mini_name">Mini with Name</option>
+            <option value="website_sale.dynamic_filter_template_product_product_mini_price">Mini with Price</option>
+            <option value="website_sale.dynamic_filter_template_product_product_banner">Banner</option>
+          </select>
+        </div>
+      </div>
+      <t t-set-slot="footer">
+        <button class="btn btn-primary" t-on-click="() => this.confirm()">Apply</button>
+        <button class="btn btn-secondary" t-on-click="() => props.close()">Cancel</button>
+      </t>
+    </Dialog>
+  </t>
+</templates>

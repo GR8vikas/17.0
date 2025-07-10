@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="price_update_rule_from_views" model="ir.ui.view">
+    <field name="name">price.update.rule.form</field>
+    <field name="model">price.update.rule</field>
+    <field name="arch" type="xml">
+      <form string="">
+        <sheet>
+          <group>
+            <group>
+              <field name="name"/>
+              <field name="action"/>
+              <!-- <field name="price_aggregate" invisible="action == 'always_notify'" required="action != 'notify'"/> -->
+            </group>
+            <group>
+              <field name="responsible_id" widget="many2many_tags"/>
+              <field name="template_id" domain="" />
+            </group>
+          </group>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="price_update_rule_tree_view" model="ir.ui.view">
+    <field name="name">price.update.rule.tree</field>
+    <field name="model">price.update.rule</field>
+    <field name="arch" type="xml">
+      <tree string="Price Update Rules">
+        <field name="name"/>
+        <field name="responsible_id"/>
+        <field name="template_id"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_price_update_rule" model="ir.actions.act_window">
+    <field name="name">Price Update Rules</field>
+    <field name="res_model">price.update.rule</field>
+    <field name="view_mode">tree,form</field>
+    <field name="help" type="html">
+      <p class="o_view_nocontent_smiling_face">
+        Create rules to automatically update competitor prices.
+      </p>
+    </field>
+  </record>
+</odoo>

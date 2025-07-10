@@ -1,0 +1,44 @@
+.combo-products-container {
+  .card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+
+    &:hover {
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    &.selected {
+      border-color: var(--primary);
+      background-color: rgba(var(--primary-rgb), 0.05);
+    }
+  }
+}
+
+.combo-parent-line {
+  background-color: #f8f9fa;
+  border-left: 4px solid #007bff;
+}
+
+.combo-child-line {
+  background-color: #ffffff;
+  border-left: 2px solid #dee2e6;
+  margin-left: 1rem;
+}
+
+.combo-selections .combo-category {
+  margin-bottom: 0.5rem;
+}
+
+.combo-selections .badge {
+  font-size: 0.75rem;
+}
+
+.js_delete_combo {
+  color: #dc3545 !important;
+}
+
+.js_delete_combo:hover {
+  color: #c82333 !important;
+  text-decoration: underline;
+}

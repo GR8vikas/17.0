@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="res_config_settings_view_form" model="ir.ui.view">
+    <field name="name">res.config.settings.view.form.inherit.point_of_sale</field>
+    <field name="model">res.config.settings</field>
+    <field name="inherit_id" ref="point_of_sale.res_config_settings_view_form" />
+    <field name="arch" type="xml">
+      <xpath expr="//block[@id='pos_inventory_section']" position="after">
+        <block title="POS Screen Lock Timer Configuration" id="pos_autolock_section">
+          <setting string="POS Screen Lock Timer" >
+            <!-- <field name="auto_lock_enabled"/>
+            <div class="content-group" invisible="not auto_lock_enabled ">
+              <div class="row mt16">
+                <label string="Pos Autolock Time" for="auto_lock_time" class="col-lg-3 o_light_label"/>
+                <field name="auto_lock_time"/>
+              </div>
+            </div> -->
+            <field name="auto_lock_enabled" field_id="auto_lock_enabled"/>
+            <div class="col-xs-6 col-md-6 o_setting_box">
+              <label for="auto_lock_time" invisible="auto_lock_enabled == False"/>
+              <field name="auto_lock_time" invisible="auto_lock_enabled == False" required="auto_lock_enabled == True" style="margin-left: 5px;" field_id="auto_lock_enabled"/>
+            </div>
+          </setting>
+          <setting string="POS on Order Lock" >
+            <field name="on_order_lock"/>
+          </setting>
+          <setting string="POS on Payment Lock" >
+            <field name="on_payment_lock"/>
+          </setting>
+        </block>
+      </xpath>
+    </field>
+  </record>
+</odoo>

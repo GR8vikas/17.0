@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<odoo>
+  <template id="s_product_dynamic_snippet" name="Product Dynamic snippet">
+    <t t-call="website.s_dynamic_snippet_template">
+      <t t-set="snippet_name" t-value="'s_products'"/>
+      <t t-set="snippet_classes" t-value="'s_product_dynamic_snippet'"/>
+    </t>
+  </template>
+  <template id="s_product_dynamic_snippet_options" inherit_id="website.snippet_options">
+    <xpath expr="." position="inside">
+      <t t-call="website.s_dynamic_snippet_options_template">
+        <t t-set="snippet_name" t-value="'product_dynamic_snippet'"/>
+        <t t-set="snippet_selector" t-value="'.s_product_dynamic_snippet'"/>
+      </t>
+    </xpath>
+  </template>
+  <template id="s_dynamic_snippet_products_template_options" inherit_id="website.s_dynamic_snippet_options_template">
+    <xpath expr="//we-select[@data-name='filter_opt']" position="after">
+      <t t-if="snippet_name == 'product_dynamic_snippet'">
+        <we-select string="Category" data-name="product_category_opt" data-attribute-name="productCategoryId" data-no-preview="true">
+          <we-button data-select-data-attribute="all">All Products</we-button>
+          <we-button data-select-data-attribute="current">Current Category or All</we-button>
+        </we-select>
+      </t>
+    </xpath>
+  </template>
+</odoo>

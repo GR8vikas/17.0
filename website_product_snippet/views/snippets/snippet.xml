@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <template id="snippets" inherit_id="website.snippets">
+    <xpath expr="//div[@id='snippet_effect']//t[@t-snippet][last()]" position="after">
+      <t t-snippet="website_product_snippet.s_product_dynamic_snippet" string="Custom Product" t-thumbnail="/website/static/src/img/snippets_thumbs/s_event_upcoming_snippet.svg"/>
+    </xpath>
+  </template>
+</odoo>

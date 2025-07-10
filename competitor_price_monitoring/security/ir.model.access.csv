@@ -1,0 +1,6 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_competitor_price,access_competitor_price,model_competitor_price,base.group_user,1,1,1,1
+access_competitor_name,access_competitor_name,model_competitor_name,base.group_user,1,1,1,1
+access_competitor_product,access_competitor_product,model_price_update_rule,base.group_user,1,1,1,1
+
+

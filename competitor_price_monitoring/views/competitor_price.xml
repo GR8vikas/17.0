@@ -1,0 +1,175 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <!-- Competitor Name Views -->
+  <record id="competitor_name_form_view" model="ir.ui.view">
+    <field name="name">competitor.name.form</field>
+    <field name="model">competitor.name</field>
+    <field name="arch" type="xml">
+      <form>
+        <sheet>
+          <group>
+            <group>
+              <field name="name"/>
+              <field name="base_url"/>
+            </group>
+          </group>
+          <notebook>
+            <page name="Python Code" >
+              <field name="price_selectors" widget="code" options="{'mode': 'python'}" />
+            </page>
+            <page string="Help" >
+              <div class="alert alert-info" role="alert">
+                <h4>Python Code Examples:</h4>
+                <p>Your code has access to:
+                  <code>soup</code> (BeautifulSoup object),
+                  <code>url</code> (current URL),
+                  <code>re</code> (regex module)
+                </p>
+                <p>
+                  <strong>Important:</strong> Set the
+                  <code>price</code> variable with the extracted price
+                </p>
+              </div>
+              <div class="alert alert-warning" role="alert">
+                <h4>Example Code:</h4>
+                <pre>
+# Example 1: Simple price extraction
+price_element = soup.find('span', class_='price-now')
+if price_element:
+    price_text = price_element.get_text(strip=True)
+    price_match = re.search(r'[\d,]+\.?\d*', price_text.replace(',', ''))
+    price = float(price_match.group()) if price_match else 0.0
+else:
+    price = 0.0
+
+# Example 2: Complex extraction with JSON-LD
+import json
+script_tags = soup.find_all('script', type='application/ld+json')
+price = 0.0
+for script in script_tags:
+    try:
+        data = json.loads(script.string)
+        if '@type' in data and data['@type'] == 'Product':
+            if 'offers' in data:
+                price = float(data['offers']['price'])
+                break
+    except:
+        continue
+
+# Example 3: Multiple fallback selectors
+selectors = ['.price-now', '.current-price', '.sale-price', '#price']
+price = 0.0
+for selector in selectors:
+    element = soup.select_one(selector)
+    if element:
+        text = element.get_text(strip=True)
+        match = re.search(r'[\d,]+\.?\d*', text.replace(',', ''))
+        if match:
+            price = float(match.group())
+            break
+                </pre>
+              </div>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="competitor_name_tree_view" model="ir.ui.view">
+    <field name="name">competitor.name.tree</field>
+    <field name="model">competitor.name</field>
+    <field name="arch" type="xml">
+      <tree>
+        <field name="name"/>
+        <field name="base_url"/>
+        <field name="price_selectors"/>
+      </tree>
+    </field>
+  </record>
+  <record id="action_competitor_name" model="ir.actions.act_window">
+    <field name="name">Competitors</field>
+    <field name="res_model">competitor.name</field>
+    <field name="view_mode">tree,form</field>
+  </record>
+  <!-- Competitor Price Views -->
+  <record id="competitor_price_form_view" model="ir.ui.view">
+    <field name="name">competitor.price.form</field>
+    <field name="model">competitor.price</field>
+    <field name="arch" type="xml">
+      <form string="Competitor Price">
+        <sheet>
+          <group>
+            <group>
+              <field name="product_tmpl_id"/>
+              <field name="competitor_name"/>
+              <field name="competitor_url" widget="url" on_change="1"/>
+            </group>
+            <group>
+              <field name="current_price" widget="monetary"/>
+              <field name="last_price" widget="monetary"/>
+            </group>
+          </group>
+          <notebook>
+            <page string="Error Details" invisible="not error_message">
+              <div class="alert alert-danger" role="alert">
+                <field name="error_message" readonly="1"/>
+              </div>
+            </page>
+          </notebook>
+        </sheet>
+      </form>
+    </field>
+  </record>
+  <record id="competitor_price_tree_view" model="ir.ui.view">
+    <field name="name">competitor.price.tree</field>
+    <field name="model">competitor.price</field>
+    <field name="arch" type="xml">
+      <tree string="Competitor Price" decoration-danger="error_message" decoration-success="current_price &gt; 0">
+        <field name="product_tmpl_id"/>
+        <field name="competitor_name"/>
+        <field name="competitor_url" widget="url"/>
+        <field name="current_price" widget="monetary"/>
+        <field name="last_price" widget="monetary" optional="hide"/>
+        <field name="error_message" optional="hide"/>
+      </tree>
+    </field>
+  </record>
+  <record id="competitor_price_search_view" model="ir.ui.view">
+    <field name="name">competitor.price.search</field>
+    <field name="model">competitor.price</field>
+    <field name="arch" type="xml">
+      <search>
+        <field name="product_tmpl_id"/>
+        <field name="competitor_name"/>
+        <group  string="Group By">
+          <filter string="Product" name="groupby_product" context="{'group_by': 'product_tmpl_id'}"/>
+        </group>
+      </search>
+    </field>
+  </record>
+  <record id="competitor_price_view" model="ir.actions.act_window">
+    <field name="name">Competitor Price</field>
+    <field name="res_model">competitor.price</field>
+    <field name="view_mode">tree,form,search</field>
+    <field name="context">{'group_by': 'product_tmpl_id'}</field>
+  </record>
+  <!-- Menu Structure -->
+  <menuitem id="menu_competitor_price_root"
+            name="Competitor Prices"
+            sequence="10"/>
+  <menuitem id="menu_competitor_name"
+            name="Competitors"
+            parent="menu_competitor_price_root"
+            action="action_competitor_name"
+            sequence="1"/>
+  <menuitem id="menu_competitor_price"
+            name="Price Monitoring"
+            parent="menu_competitor_price_root"
+            action="competitor_price_view"
+            sequence="2"/>
+  <menuitem id="menu_competitor_config"
+        name="Configuration"
+        parent="menu_competitor_price_root"
+        action="action_price_update_rule"
+        sequence="99"/>
+</odoo>

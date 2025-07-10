@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates id="template" xml:space="preserve">
+  <t t-name="pos_rounding.PaymentScreen" t-inherit="point_of_sale.PaymentScreenMethods" t-inherit-mode="extension">
+    <xpath expr="//div[hasclass('paymentmethods')]" position="after">
+      <div class="paymentmethods d-flex flex-column" t-if="this.pos.config.pos_rounding_enabled">
+        <h4 class="title-category pt-3 pb-2 px-3 m-0 bg-view border-bottom border-2">Rounding</h4>
+        <div t-attf-class="button paymentmethod btn btn-light rounded-0 border-bottom {{state.isRoundingSelected ? 'selected' : ''}}"
+             t-on-click="toggleRounding">
+          <div class="payment-method-display d-flex align-items-center flex-grow-1">
+            <div>
+              <img class="payment-method-icon" src="/point_of_sale/static/src/img/pay-later.png"/>
+            </div>
+            Rounding
+          </div>
+        </div>
+      </div>
+    </xpath>
+  </t>
+</templates>

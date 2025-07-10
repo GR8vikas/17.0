@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+  <record id="mail_template_price_update_rule" model="mail.template">
+    <field name="name">Price Update Rule Notification</field>
+    <field name="model_id" ref="model_competitor_price"/>
+    <field name="subject">Price Update Rule Notification-{{ctx.get('product_name')}}</field>
+    <field name="email_from">{{object.env.user.login}}</field>
+    <field name="email_to">{{ctx.get('email_to')}}</field>
+    <field name="body_html" type="html">
+      <div>
+        Hi,
+        <br/>
+        <t t-out="ctx.get('email_to_name')"/>
+        <br/>
+        <br/>
+        <div>
+          The current price for the product "
+          <b t-out="ctx.get('product_name')"/>" is
+          <b t-out="ctx.get('your_price')"/>, 
+          Competitor's lowest Price as of now is
+          <b t-out="ctx.get('lowest_price')"/>.
+        </div>
+        <br/>
+        <h4 style="margin:0px 0 8px 0;">Competitor Price Listing</h4>
+        <table style="border:1px solid black; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th style="border:1px solid black; padding:5px;">Competitor Name</th>
+              <th style="border:1px solid black; padding:5px;">Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr t-foreach="ctx.get('website_price_list')" t-as="item">
+              <td style="border:1px solid black; padding:5px;">
+                <span t-out="item[0]"/>
+              </td>
+              <td style="border:1px solid black; padding:5px;">
+                <span t-out="item[1]"/>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+        <br/>
+        <br/>
+        <div>
+          Thanks,
+          <br/>
+          Regards
+        </div>
+      </div>
+    </field>
+    <field name="lang">{{ctx.get('lang', user.lang)}}</field>
+    <field name="auto_delete" eval="True"/>
+  </record>
+</odoo>
